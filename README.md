@@ -4,7 +4,7 @@
 
 # Hi there, I'm Leonardo Gonzalez 👋
 
-### Fullstack Developer | Java | SpringBoot | React | Python
+### Fullstack Developer | Python | Java | SpringBoot | React | Python
 
 Welcome to my GitHub profile! I'm a passionate Fullstack Developer with expertise in both frontend and backend technologies. I love building scalable, efficient, and user-friendly applications. Below you'll find more about my skills, projects, and achievements.
 
