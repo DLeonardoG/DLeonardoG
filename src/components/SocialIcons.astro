@@ -1,40 +1,36 @@
 ---
-const { width, height } = Astro.props;
 const socialLinks = [
   {
     title: 'LinkedIn',
     icon: 'simple-icons:linkedin',
     href: 'https://www.linkedin.com/in/leonardo-gonzalez-302321311/',
-    hoverColor: 'text-blue-600 dark:text-blue-400', // LinkedIn hover color
-  },
-  {
-    title: 'CV',
-    icon: 'tabler:file-cv',
-    href: '../docs/CV - Leonardo.pdf',
-    hoverColor: 'text-indigo-600 dark:text-indigo-400', // CV hover color
   },
   {
     title: 'GitHub',
     icon: 'simple-icons:github',
     href: 'https://github.com/DLeonardoG',
-    hoverColor: 'text-gray-600 dark:text-gray-400', // GitHub hover color
+  },
+  {
+    title: 'Email',
+    icon: 'solar:letter-bold',
+    href: 'mailto:darkleonardog@gmail.com',
   },
 ];
+
+const { size = 22 } = Astro.props;
 ---
 
-<div class="flex justify-start items-start gap-1 w-80">
+<div class="flex items-center gap-1">
   {
-    socialLinks.map((data) => (
+    socialLinks.map((item) => (
       <a
-        href={data.href}
-        target="_blank"
-        rel="nofollow noreferrer noopener"
-        class="flex items-center justify-center p-3 transition-all duration-300 rounded-full dark:hover:bg-gray-700 hover:bg-gray-100"
+        href={item.href}
+        target={item.href.startsWith('mailto:') ? undefined : '_blank'}
+        rel={item.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
+        aria-label={item.title}
+        class="grid h-11 w-11 place-items-center rounded-full border border-transparent text-ink-700 transition hover:border-[var(--line)] hover:bg-[var(--card)] hover:text-accent dark:text-ink-100"
       >
-        <iconify-icon
-          class={`w-${width} h-${height} text-black ${data.hoverColor} transition-all duration-300`}
-          icon={data.icon}
-        />
+        <iconify-icon icon={item.icon} width={size} height={size} />
       </a>
     ))
   }

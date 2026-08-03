@@ -1,14 +1,11 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import Contacto from "../../components/Contact.astro";
-import Header from "../../components/header.astro";
-import { ui } from '../../i18n/ui';
-const lang = 'es';  
-const menus = ui[lang].menu;
+import Layout from '../../layouts/Layout.astro';
+import Contact from '../../components/Contact.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('es');
 ---
-<Layout title="Contacto">
- <div>
-   <Header menus={menus} />
-    <Contacto welcomePhrase={ui[lang]['pages.contact.welcomePhrase']} name={ui[lang]['pages.contact.form.name']} phrase={ui[lang]['pages.contact.form.phrase']} button={ui[lang]['pages.contact.form.button']}/>
- </div>
+
+<Layout title={t('pages.contact.title')}>
+  <Contact />
 </Layout>

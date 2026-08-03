@@ -1,22 +1,24 @@
 ---
-const { mission,missionTitle, visionTitle,vision, missionAnd } = Astro.props;
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const cards = [
+  { title: t('pages.about.missionTitle'), body: t('pages.about.mission') },
+  { title: t('pages.about.visionTitle'), body: t('pages.about.vision') },
+];
 ---
 
-<section id="mision-vision" class="py-16 ">
-  <div class="container mx-auto px-6">
-    <!-- Título -->
-    <h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-8 text-center">{missionAnd}</h2>
-
-    <!-- Misión -->
-    <div class="backdrop-blur-3xl p-8 rounded-lg shadow-lg mb-6">
-      <h3 class="text-xl font-semibold text-black dark:text-white mb-4">{missionTitle}</h3>
-      <p class="text-black dark:text-white text-lg">{mission}</p>
-    </div>
-
-    <!-- Visión -->
-    <div class="backdrop-blur-3xl p-8 rounded-lg shadow-lg mb-6">
-      <h3 class="text-xl font-semibold text-black dark:text-white mb-4">{visionTitle}</h3>
-      <p class="text-black dark:text-white text-lg">{vision}</p>
-    </div>
+<section class="mx-auto max-w-site px-5 pb-24 sm:px-8">
+  <div class="grid gap-6 md:grid-cols-2">
+    {
+      cards.map((card) => (
+        <article class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-8 backdrop-blur-xl">
+          <h2 class="font-display text-2xl font-bold text-ink-900 dark:text-white">{card.title}</h2>
+          <p class="mt-4 leading-relaxed text-[var(--muted)]">{card.body}</p>
+        </article>
+      ))
+    }
   </div>
 </section>

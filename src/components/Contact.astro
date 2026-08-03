@@ -1,73 +1,70 @@
 ---
-const { welcomePhrase, name, phrase, button} = Astro.props;
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 ---
-<article id="contact1" class="mt-10 flex flex-col justify-center items-center">
-  <h1 class="flex items-center justify-center text-[clamp(1rem,0.6774rem+3.7936vw,5rem)]">{welcomePhrase}</h1>
+
+<section class="mx-auto max-w-2xl px-5 py-16 sm:px-8">
+  <h1 class="font-display text-4xl font-bold tracking-tight text-ink-900 dark:text-white sm:text-5xl">
+    {t('pages.contact.heading')}
+  </h1>
+  <p class="mt-4 text-lg text-[var(--muted)]">{t('pages.contact.lead')}</p>
+
   <form
-    target="_blank"
     action="https://formsubmit.co/darkleonardog@gmail.com"
     method="POST"
-    class="flex flex-col justify-center items-center gap-5"
+    class="mt-10 space-y-5"
   >
-    <div class="flex items-center justify-center gap-5 w-full">
-      <div class="inputBox relative flex-grow px-12">
+    <input type="hidden" name="_captcha" value="false" />
+    <input type="hidden" name="_subject" value="New message from davidg-dev" />
+    <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off" />
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <label class="block text-sm font-medium text-ink-800 dark:text-ink-100">
+        {t('pages.contact.name')}
         <input
           type="text"
-          name="nombre"
-          id="nombre"
-          maxlength="25"
-          minlength="1"
+          name="name"
           required
-          placeholder=" "
-          class="w-full px-2 py-1 text-white bg-transparent border-b border-white focus:outline-none"
+          minlength="1"
+          maxlength="80"
+          class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition focus:ring-2 dark:text-white"
         />
-        <label for="nombre" class="absolute bottom-1 left-14 text-[#858585] transition-all duration-500">{name}</label>
-      </div>
-      <div class="inputBox relative flex-grow px-12">
+      </label>
+      <label class="block text-sm font-medium text-ink-800 dark:text-ink-100">
+        {t('pages.contact.email')}
         <input
           type="email"
           name="email"
-          id="email"
           required
-          placeholder=" "
-          class="w-full px-2 py-1 text-white bg-transparent border-b border-white focus:outline-none"
+          class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition focus:ring-2 dark:text-white"
         />
-        <label for="email" class="absolute bottom-1 left-14 text-[#858585] transition-all duration-500">E-mail</label>
-      </div>
+      </label>
     </div>
-    <div class="inputBox relative w-full text-black px-12">
+    <label class="block text-sm font-medium text-ink-800 dark:text-ink-100">
+      {t('pages.contact.message')}
       <textarea
-        name="descripcion"
-        id="descripcion"
-        maxlength="500"
-        minlength="1"
-        placeholder={phrase}
-        cols="10"
-        rows="5"
+        name="message"
         required
-        class="w-full p-4 bg-transparent rounded-md backdrop-blur-3xl border border-white focus:outline-none"
+        minlength="1"
+        maxlength="2000"
+        rows="6"
+        class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition focus:ring-2 dark:text-white"
       ></textarea>
-    </div>
-    <button id="mensaje" class="bg-green-500 text-white text-lg py-2 px-6 rounded-md cursor-pointer transition-colors duration-300 hover:bg-green-600 focus:outline-none">{button}</button>
+    </label>
+    <button
+      type="submit"
+      class="inline-flex rounded-full bg-accent px-6 py-3 text-sm font-semibold text-ink-950 shadow-[0_0_0_1px_rgba(0,0,0,0.12)] transition hover:bg-accent-dim"
+    >
+      {t('pages.contact.send')}
+    </button>
   </form>
-</article>
 
-<article id="contact2" class="flex justify-center items-center mb-[150px]">
-  <a
-    class="text-base md:text-2xl mt-10 text-center no-underline hover:underline"
-    href="mailto:darkleonardog@gmail.com"
-  >
-  <span>or you can send me an email</span><br>
-    <span class="text-xl">darkleonardog@gmail.com</span>
-  </a>
-</article>
-
-<script>
-  document.querySelector("form")?.addEventListener("submit", (event) => {
-    const form = event.target as HTMLFormElement;
-
-    setTimeout(() => {
-      form.reset();
-    }, 1000);
-  });
-</script>
+  <p class="mt-10 text-sm text-[var(--muted)]">
+    {t('pages.contact.orEmail')}
+    <a class="ml-1 font-semibold text-accent hover:underline" href="mailto:darkleonardog@gmail.com">
+      darkleonardog@gmail.com
+    </a>
+  </p>
+</section>

@@ -1,48 +1,35 @@
 ---
 import Logo from './logo.astro';
 import SocialIcons from './SocialIcons.astro';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const homeHref = lang === 'es' ? '/es' : '/';
+const year = new Date().getFullYear();
 ---
 
-<footer class="bg-opacity-25 bg-white dark:bg-black dark:bg-opacity-25 w-full text-gray-100 py-8 px-6 flex flex-wrap items-center justify-between gap-8 md:gap-12">
-  <!-- Contenedor principal del logo y social icons -->
-  <div class="flex flex-col items-start gap-6">
-    <Logo name="David Gonzalez" />
-    <SocialIcons width="30" height="30" />
+<footer class="border-t border-[var(--line)]">
+  <div class="mx-auto flex max-w-site flex-col gap-8 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+    <div class="space-y-4">
+      <Logo name="Leonardo González" homeHref={homeHref} />
+      <SocialIcons />
+    </div>
+    <div class="space-y-3 text-sm text-[var(--muted)]">
+      <a class="flex items-center gap-2 hover:text-accent" href="mailto:darkleonardog@gmail.com">
+        <iconify-icon icon="solar:letter-linear" width="18" height="18"></iconify-icon>
+        darkleonardog@gmail.com
+      </a>
+      <a
+        class="flex items-center gap-2 hover:text-accent"
+        href="https://github.com/DLeonardoG"
+        target="_blank"
+        rel="noreferrer noopener"
+      >
+        <iconify-icon icon="simple-icons:github" width="18" height="18"></iconify-icon>
+        @DLeonardoG
+      </a>
+      <p>© {year} Leonardo González. {t('footer.rights')}</p>
+    </div>
   </div>
-
-  <!-- Contenedor de enlaces -->
-  <aside class="flex flex-col gap-4">
-    <ul class="space-y-3">
-      <li>
-        <a
-          class="flex items-center gap-3 text-lg hover:text-blue-400 transition-colors duration-300"
-          href="mailto:darkleonardog@gmail.com"
-        >
-          <iconify-icon
-            icon="fluent:mail-28-regular"
-            width="30"
-            height="30"
-            class="text-blue-400"
-          ></iconify-icon>
-          darkleonardog@gmail.com
-        </a>
-      </li>
-      <li>
-        <a
-          class="flex items-center gap-3 text-lg hover:text-blue-400 transition-colors duration-300"
-          href="https://github.com/DLeonardoG"
-          target="_blank"
-          rel="nofollow noreferrer noopener"
-        >
-          <iconify-icon
-            icon="mdi:github"
-            width="30"
-            height="30"
-            class="text-blue-400"
-          ></iconify-icon>
-          @DLeonardoG
-        </a>
-      </li>
-    </ul>
-  </aside>
 </footer>

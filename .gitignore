@@ -13,6 +13,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# npm lockfile — this project uses pnpm
+package-lock.json
+
 # environment variables
 .env
 .env.production

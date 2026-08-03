@@ -1,73 +1,81 @@
 ---
+import '../assets/css/main.css';
+import Footer from '../components/Footer.astro';
+import Header from '../components/header.astro';
+import { languages } from '../i18n/ui';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
 interface Props {
-	title: string;
+  title?: string;
+  description?: string;
 }
 
-const { title } = Astro.props;
-import Footer from '../components/Footer.astro';
-import InteractiveBubble from '../components/bubles/InteractiveBubble';
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const { title = t('site.title'), description = t('site.description') } = Astro.props;
+const canonical = new URL(Astro.url.pathname, 'https://davidg-dev.web.app');
 ---
 
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="description" content="Astro description" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>{title}</title>
-
-		<script is:inline>
-		if (typeof Storage !== 'undefined') {
-			if (
-			localStorage.getItem('dark_mode') &&
-			localStorage.getItem('dark_mode') == 'true'
-			) {
-			document.documentElement.classList.add('dark')
-			}
-		}
-		</script>
-		<script src="../assets/css/main.css"></script>
-		<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
-		
-	</head>
-	<!-- <body class="antialiased bg-grey-1 dark:bg-neutral-950"></body> -->
-	<body>
-		<InteractiveBubble client:only="react" />
-		<main class="bg-opacity-20 bg-white dark:bg-black dark:bg-opacity-25">
-
-			<slot />
-				<Footer></Footer>	
-		</main>
-		<script src="../assets/js/main.js"></script>
-	</body>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content="https://avatars.githubusercontent.com/u/166556041?v=4" />
+    <meta name="twitter:card" content="summary" />
+    {Object.keys(languages).map((locale) => {
+      const localized =
+        locale === 'en'
+          ? Astro.url.pathname.replace(/^\/es(?=\/|$)/, '') || '/'
+          : Astro.url.pathname.startsWith('/es')
+            ? Astro.url.pathname
+            : `/es${Astro.url.pathname === '/' ? '' : Astro.url.pathname}`;
+      return (
+        <link
+          rel="alternate"
+          hreflang={locale}
+          href={new URL(localized, canonical.origin)}
+        />
+      );
+    })}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark) || stored === null) {
+          if (stored !== 'light') document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+    <script is:inline src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  </head>
+  <body class="antialiased">
+    <div class="ambient" aria-hidden="true"></div>
+    <a
+      href="#content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-ink-950"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="content" class="relative min-h-[70vh]">
+      <slot />
+    </main>
+    <Footer />
+  </body>
 </html>
-<style is:global>
-	:root {
-		--accent: 136, 58, 234;
-		--accent-light: 224, 204, 250;
-		--accent-dark: 49, 10, 101;
-		--accent-gradient: linear-gradient(
-			45deg,
-			rgb(var(--accent)),
-			rgb(var(--accent-light)) 30%,
-			white 60%
-		);
-	}
-	/* html {
-		font-family: system-ui, sans-serif;
-		background: #13151a;
-	} */
-	code {
-		font-family:
-			Menlo,
-			Monaco,
-			Lucida Console,
-			Liberation Mono,
-			DejaVu Sans Mono,
-			Bitstream Vera Sans Mono,
-			Courier New,
-			monospace;
-	}
-</style>

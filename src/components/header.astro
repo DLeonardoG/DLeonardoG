@@ -1,145 +1,137 @@
 ---
-import Logo from "../components/logo.astro";
+import Logo from './logo.astro';
 import { languages } from '../i18n/ui';
+import { getLangFromUrl, switchLanguagePath, useTranslations } from '../i18n/utils';
 
-const { currentLocale } = Astro;
-export interface MenuItem {
-  name: string;
-  url: string;
-}
-
-export interface HeaderProps {
-  menus: MenuItem[];
-}
-
-const { menus } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const menus = t('menu');
+const homeHref = lang === 'es' ? '/es' : '/';
 ---
 
-<!-- This is an invisible div with relative position so that it takes up the height of the menu (because menu is absolute/fixed) -->
-<div class="relative w-full h-20 opacity-0 pointer-events-none"></div>
-<header id="header" class="absolute top-0 md:top-3  lg:top-3  lx:top-3 z-50 w-full h-20">
-  <div
-    class="flex items-center justify-between h-full max-w-5xl pl-6 pr-4 mx-auto border-b border-l-0 border-r-0 border-transparent select-none lg:border-r lg:border-l lg:rounded-xl"
-  >
-    <Logo name="David" />
-    <div
-      id="mobileMenuBackground"
-      onclick="closeMobileMenu()"
-      class="fixed inset-0 z-20 hidden w-screen h-screen duration-300 ease-out bg-white/90 dark:bg-neutral-950/90"
-    >
-    </div>
-    <nav class="relative z-30 flex flex-row-reverse justify-start w-full text-sm sm:justify-end text-neutral-500 dark:text-neutral-400 sm:flex-row"
-    >
-      <div
-        id="openMenu"
-        class="flex flex-col items-end justify-center w-6 h-6 ml-4 cursor-pointer sm:hidden"
-      >
-        <svg
-          class="w-8 h-8 dark:text-neutral-200"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          stroke="currentColor"><path d="M4 8h16M4 16h16"></path></svg
-        >
-      </div>
-      <div
-        id="closeMenu"
-        class="flex flex-col items-end justify-center hidden w-6 h-6 ml-4 -translate-x-1 cursor-pointer sm:hidden"
-      >
-        <svg
-          class="w-6 h-6 text-neutral-600 dark:text-neutral-200"
-          fill="none"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          stroke="currentColor"><path d="M6 18L18 6M6 6l12 12"></path></svg
-        >
-      </div>
-      <div
-        id="menu"
-        class="fixed top-[75px] ease-out duration-300 sm:top-0 w-full left-0 sm:py-0 pt-7 pb-4 dm:mx-0 left-0 z-40 flex-col items-end justify-start hidden w-full h-auto text-sm sm:text-base sm:h-auto sm:relative sm:flex-row sm:flex sm:text-sm sm:w-auto sm:pr-0 sm:pt-0"
-      >
-        <div
-          class="absolute inset-0 top-0 right-0 block w-full h-full px-3 sm:hidden"
-        >
-          <div
-            class="relative w-full h-full bg-white border border-dashed border-neutral-300 dark:border-neutral-700 backdrop-blur-sm rounded-xl dark:bg-neutral-950"
-          >
-          </div>
-        </div>
-        {menus.map((menu) => (
+<header
+  id="site-header"
+  class="sticky top-0 z-50 border-b border-transparent transition-[background,border,backdrop-filter] duration-300"
+>
+  <div class="mx-auto flex h-16 max-w-site items-center justify-between gap-4 px-5 sm:px-8">
+    <Logo name="Leonardo" homeHref={homeHref} />
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Primary">
+      {
+        menus.map((menu) => (
           <a
             href={menu.url}
-            class="relative flex items-center justify-center w-full px-3 py-2 font-bold tracking-wide text-center duration-200 ease-out sm:py-0 sm:mb-0 md:w-auto hover:text-black dark:hover:text-white"
+            class:list={[
+              'rounded-full px-3 py-1.5 text-sm font-medium text-[var(--muted)] transition hover:text-ink-900 dark:hover:text-white',
+              Astro.url.pathname.replace(/\/$/, '') === menu.url.replace(/\/$/, '') &&
+                'bg-[var(--card)] text-ink-900 dark:text-white',
+            ]}
           >
             {menu.name}
           </a>
-        ))}
-      </div>
-      
-      <!-- Language Picker Component -->
-      <div class="relative inline-block group">
-        <button class="bg-neutral-200 text-neutral-900 py-2 px-4 rounded-md cursor-pointer transition-all duration-200 hover:bg-neutral-300 dark:bg-neutral-700 dark:text-white dark:hover:bg-neutral-600">
-          {languages[currentLocale]}
-        </button>
-      
-        <ul class="absolute left-0 mt-2 w-full sm:w-auto bg-neutral-900 text-white rounded-md shadow-md py-2 opacity-0 invisible transition-all duration-200 group-hover:opacity-100 group-hover:visible group-hover:mt-2">
-          {Object.entries(languages).map(([lang, label]) => (
-            <li>
-              <a 
-                href={`/${lang === 'en' ? '' : lang}`} 
-                class={`block py-2 px-4 transition-all duration-200 ${currentLocale === lang ? 'bg-accent-light' : ''} hover:bg-accent-light-hover`}
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-      
+        ))
+      }
+    </nav>
 
-      <div
-        id="darkToggle"
-        class="relative flex items-center pl-6 ml-4 font-medium tracking-wide cursor-pointer text-neutral-800 group dark:text-white"
-      >
-        <div
-          class="absolute left-0 flex items-center justify-center w-6 h-6 overflow-hidden border-b border-transparent horizon group-hover:border-neutral-600"
-        >
-          <svg
-            class="absolute w-6 h-6 transition duration-700 transform ease"
-            id="sun"
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            ><path
-              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-            ></path></svg
-          >
-          <svg
-            class="absolute hidden w-6 h-6 transition duration-700 transform ease"
-            id="moon"
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            ><path
-              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-            ></path></svg
-          >
-        </div>
-        <span class="hidden sm:inline-block">
-          <span id="dayText" class="ml-2">Light mode</span>
-          <span id="nightText" class="hidden ml-2">Dark mode</span>
-        </span>
+    <div class="flex items-center gap-2">
+      <div class="flex overflow-hidden rounded-full border border-[var(--line)] text-xs font-semibold">
+        {
+          Object.entries(languages).map(([code, label]) => (
+            <a
+              href={switchLanguagePath(Astro.url.pathname, code as keyof typeof languages)}
+              class:list={[
+                'px-2.5 py-1.5 transition',
+                lang === code
+                  ? 'bg-ink-900 text-white dark:bg-ink-50 dark:text-ink-950'
+                  : 'text-[var(--muted)] hover:text-ink-900 dark:hover:text-white',
+              ]}
+            >
+              {label}
+            </a>
+          ))
+        }
       </div>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        class="grid h-9 w-9 place-items-center rounded-full border border-[var(--line)] text-ink-900 transition hover:border-accent hover:text-accent dark:text-ink-50"
+        aria-label={t('menu.theme.dark')}
+      >
+        <iconify-icon id="icon-sun" class="hidden" icon="solar:sun-2-bold" width="18" height="18"></iconify-icon>
+        <iconify-icon id="icon-moon" icon="solar:moon-bold" width="18" height="18"></iconify-icon>
+      </button>
+
+      <button
+        id="menu-toggle"
+        type="button"
+        class="grid h-9 w-9 place-items-center rounded-full border border-[var(--line)] md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={t('menu.open')}
+      >
+        <iconify-icon id="icon-open" icon="solar:hamburger-menu-linear" width="20" height="20"></iconify-icon>
+        <iconify-icon id="icon-close" class="hidden" icon="solar:close-circle-linear" width="20" height="20"></iconify-icon>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="hidden border-t border-[var(--line)] bg-[var(--bg)] md:hidden">
+    <nav class="mx-auto flex max-w-site flex-col gap-1 px-5 py-4">
+      {
+        menus.map((menu) => (
+          <a
+            href={menu.url}
+            class="rounded-lg px-3 py-2 text-base font-medium text-ink-800 hover:bg-[var(--card)] dark:text-ink-50"
+          >
+            {menu.name}
+          </a>
+        ))
+      }
     </nav>
   </div>
 </header>
+
+<script>
+  const header = document.getElementById('site-header');
+  const themeToggle = document.getElementById('theme-toggle');
+  const menuToggle = document.getElementById('menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const iconSun = document.getElementById('icon-sun');
+  const iconMoon = document.getElementById('icon-moon');
+  const iconOpen = document.getElementById('icon-open');
+  const iconClose = document.getElementById('icon-close');
+
+  const syncThemeIcons = () => {
+    const isDark = document.documentElement.classList.contains('dark');
+    iconSun?.classList.toggle('hidden', !isDark);
+    iconMoon?.classList.toggle('hidden', isDark);
+  };
+
+  const onScroll = () => {
+    if (!header) return;
+    const stuck = window.scrollY > 8;
+    header.classList.toggle('border-[var(--line)]', stuck);
+    header.classList.toggle('bg-ink-50/80', stuck);
+    header.classList.toggle('dark:bg-ink-950/80', stuck);
+    header.classList.toggle('backdrop-blur-xl', stuck);
+  };
+
+  themeToggle?.addEventListener('click', () => {
+    const nextDark = !document.documentElement.classList.contains('dark');
+    document.documentElement.classList.toggle('dark', nextDark);
+    localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+    syncThemeIcons();
+  });
+
+  menuToggle?.addEventListener('click', () => {
+    const open = mobileMenu?.classList.toggle('hidden') === false;
+    menuToggle.setAttribute('aria-expanded', String(open));
+    iconOpen?.classList.toggle('hidden', open);
+    iconClose?.classList.toggle('hidden', !open);
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  syncThemeIcons();
+  onScroll();
+</script>
