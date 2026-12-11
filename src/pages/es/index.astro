@@ -1,22 +1,14 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Hero from '../../components/Hero.astro';
-import Separator from '../../components/separator.astro';
 import Experience from '../../components/Experience.astro';
 import Portfolio from '../../components/Portfolio.astro';
 import Stack from '../../components/Stack.astro';
-import { getLangFromUrl, useTranslations } from '../../i18n/utils';
-
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
 ---
 
 <Layout>
   <Hero />
-  <Separator text={t('sections.experience')} />
   <Experience />
-  <Separator text={t('sections.projects')} />
   <Portfolio />
-  <Separator text={t('sections.skills')} />
   <Stack />
 </Layout>

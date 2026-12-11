@@ -1,70 +1,62 @@
 ---
+import SectionHeader from './SectionHeader.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
-
-const languagesStack = [
-  { icon: 'skill-icons:javascript', label: 'JavaScript' },
-  { icon: 'skill-icons:typescript', label: 'TypeScript' },
-  { icon: 'skill-icons:java-light', label: 'Java' },
-  { icon: 'skill-icons:python-dark', label: 'Python' },
-  { icon: 'skill-icons:html', label: 'HTML' },
-  { icon: 'skill-icons:css', label: 'CSS' },
-  { icon: 'skill-icons:golang', label: 'Go' },
-  { icon: 'vscode-icons:file-type-sql', label: 'SQL' },
-  { icon: 'skill-icons:shopify', label: 'Liquid' },
-];
-
-const frontend = [
-  { icon: 'skill-icons:react-dark', label: 'React' },
-  { icon: 'skill-icons:nextjs-dark', label: 'Next.js' },
-  { icon: 'skill-icons:astro', label: 'Astro' },
-  { icon: 'skill-icons:tailwindcss-dark', label: 'Tailwind' },
-  { icon: 'skill-icons:vite-dark', label: 'Vite' },
-  { icon: 'skill-icons:shopify', label: 'Shopify' },
-];
-
-const backend = [
-  { icon: 'skill-icons:spring-dark', label: 'Spring Boot' },
-  { icon: 'skill-icons:django', label: 'Django' },
-  { icon: 'skill-icons:nodejs-dark', label: 'Node.js' },
-  { icon: 'skill-icons:postgresql-dark', label: 'PostgreSQL' },
-  { icon: 'skill-icons:mysql-light', label: 'MySQL' },
-  { icon: 'skill-icons:docker', label: 'Docker' },
-];
-
-const tools = [
-  { icon: 'simple-icons:n8n', label: 'n8n' },
-  { icon: 'simple-icons:ffmpeg', label: 'FFmpeg' },
-  { icon: 'skill-icons:git', label: 'Git' },
-];
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 const groups = [
-  { title: t('skills.languages'), items: languagesStack },
-  { title: t('skills.frontend'), items: frontend },
-  { title: t('skills.backend'), items: backend },
-  { title: t('skills.tools'), items: tools },
+  {
+    title: t('skills.backend'),
+    items: [
+      { icon: 'skill-icons:java-light', label: 'Java' },
+      { icon: 'skill-icons:spring-dark', label: 'Spring Boot' },
+      { icon: 'skill-icons:python-dark', label: 'Python' },
+      { icon: 'skill-icons:django', label: 'Django' },
+      { icon: 'skill-icons:nodejs-dark', label: 'Node.js' },
+      { icon: 'skill-icons:postgresql-dark', label: 'PostgreSQL' },
+      { icon: 'skill-icons:mysql-light', label: 'MySQL' },
+      { icon: 'skill-icons:prisma', label: 'Prisma' },
+    ],
+  },
+  {
+    title: t('skills.frontend'),
+    items: [
+      { icon: 'skill-icons:typescript', label: 'TypeScript' },
+      { icon: 'skill-icons:javascript', label: 'JavaScript' },
+      { icon: 'skill-icons:react-dark', label: 'React' },
+      { icon: 'skill-icons:nextjs-dark', label: 'Next.js' },
+      { icon: 'skill-icons:astro', label: 'Astro' },
+      { icon: 'skill-icons:tailwindcss-dark', label: 'Tailwind' },
+      { icon: 'skill-icons:shopify', label: 'Shopify / Liquid' },
+    ],
+  },
+  {
+    title: t('skills.tools'),
+    items: [
+      { icon: 'simple-icons:n8n', label: 'n8n' },
+      { icon: 'simple-icons:langchain', label: 'LangChain' },
+      { icon: 'skill-icons:docker', label: 'Docker' },
+      { icon: 'skill-icons:git', label: 'Git' },
+      { icon: 'simple-icons:vercel', label: 'Vercel' },
+      { icon: 'simple-icons:ffmpeg', label: 'FFmpeg' },
+    ],
+  },
 ];
 ---
 
-<section id="skills" class="mx-auto max-w-site px-5 pb-24 sm:px-8">
-  <div class="mb-10 max-w-2xl">
-    <h2 class="font-display text-3xl font-bold tracking-tight text-ink-900 dark:text-white sm:text-4xl">
-      {t('sections.skills')}
-    </h2>
-    <p class="mt-3 text-[var(--muted)]">{t('sections.skills.lead')}</p>
-  </div>
-  <div class="grid gap-10 md:grid-cols-2">
+<section id="skills" class="mx-auto max-w-site scroll-mt-24 px-5 pb-24 sm:px-8">
+  <SectionHeader index="04" title={t('sections.skills')} lead={t('sections.skills.lead')} />
+  <div class="grid gap-5 md:grid-cols-3">
     {
       groups.map((group) => (
-        <div>
-          <h3 class="mb-5 text-sm font-semibold uppercase tracking-[0.2em] text-accent">{group.title}</h3>
-          <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-xl">
+          <h3 class="mb-5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent">{group.title}</h3>
+          <ul class="flex flex-wrap gap-2">
             {group.items.map((item) => (
-              <li class="flex flex-col items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-3 py-4 text-center backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-accent/60">
-                <iconify-icon icon={item.icon} width="42" height="42" />
-                <span class="text-xs font-medium text-ink-800 dark:text-ink-100">{item.label}</span>
+              <li class="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2 text-sm text-ink-800 dark:text-ink-100">
+                <iconify-icon icon={item.icon} width="18" height="18" />
+                {item.label}
               </li>
             ))}
           </ul>

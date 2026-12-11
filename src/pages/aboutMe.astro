@@ -2,7 +2,6 @@
 import Layout from '../layouts/Layout.astro';
 import About from '../components/About/About.astro';
 import Experience from '../components/Experience.astro';
-import Vision from '../components/Vision.astro';
 import { useTranslations } from '../i18n/utils';
 
 const t = useTranslations('en');
@@ -10,6 +9,5 @@ const t = useTranslations('en');
 
 <Layout title={t('pages.about.title')}>
   <About />
-  <Experience />
-  <Vision />
+  <Experience index="—" />
 </Layout>

@@ -25,3 +25,6 @@ package-lock.json
 
 # jetbrains setting folder
 .idea/
+
+# firebase local cache
+.firebase/

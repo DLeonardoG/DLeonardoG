@@ -5,54 +5,74 @@ import { getLangFromUrl, localizePath, useTranslations } from '../i18n/utils';
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const contactHref = localizePath('/contact', lang);
+const years = Math.max(2, new Date().getFullYear() - 2024);
+
+const stats = [
+  { value: `${years}+`, label: t('hero.stat.years') },
+  { value: String(t('experience').length), label: t('hero.stat.companies') },
+];
 ---
 
-<section class="mx-auto grid max-w-site items-center gap-12 px-5 pb-8 pt-10 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pt-16">
+<section class="mx-auto grid max-w-site items-center gap-12 px-5 pb-24 pt-10 sm:px-8 lg:grid-cols-[1.25fr_0.75fr] lg:pt-20">
   <div>
-    <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-[var(--muted)]">
+    <p class="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1 text-xs font-medium text-[var(--muted)]">
       <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400"></span>
       {t('hero.available')}
+      <span class="text-[var(--line)]">|</span>
+      {t('hero.location')}
     </p>
-    <p class="mb-3 text-sm font-medium text-accent">{t('hero.kicker')}</p>
     <h1 class="font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-ink-900 dark:text-white sm:text-7xl">
       {t('hero.name')}
     </h1>
+    <p class="mt-4 font-display text-xl font-semibold text-accent sm:text-2xl">{t('hero.kicker')}</p>
     <p class="mt-6 max-w-xl text-lg leading-relaxed text-[var(--muted)]">
       {t('hero.lead')}
     </p>
     <div class="mt-8 flex flex-wrap items-center gap-3">
       <a
-        href={contactHref}
+        href="#projects"
         class="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-[0_0_0_1px_rgba(0,0,0,0.12)] transition hover:bg-accent-dim"
+      >
+        {t('hero.cta.projects')}
+        <iconify-icon icon="solar:arrow-down-linear" width="16" height="16"></iconify-icon>
+      </a>
+      <a
+        href={contactHref}
+        class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 py-2.5 text-sm font-semibold text-ink-800 transition hover:border-accent hover:text-accent dark:text-ink-50"
       >
         {t('hero.cta.contact')}
       </a>
-      <a
-        href="#experience"
-        class="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 py-2.5 text-sm font-semibold text-ink-800 transition hover:border-accent hover:text-accent dark:text-ink-50"
-      >
-        {t('hero.cta.experience')}
-      </a>
-    </div>
-    <div class="mt-8">
       <SocialIcons />
     </div>
+
+    <dl class="mt-12 grid max-w-lg grid-cols-3 gap-6 border-t border-[var(--line)] pt-6">
+      {
+        stats.map((s) => (
+          <div>
+            <dt class="sr-only">{s.label}</dt>
+            <dd class="font-display text-3xl font-bold text-ink-900 dark:text-white">{s.value}</dd>
+            <dd class="mt-1 text-xs leading-snug text-[var(--muted)]">{s.label}</dd>
+          </div>
+        ))
+      }
+      <div>
+        <dd class="font-display text-3xl font-bold text-ink-900 dark:text-white">AI</dd>
+        <dd class="mt-1 text-xs leading-snug text-[var(--muted)]">{t('hero.stat.focus')}</dd>
+      </div>
+    </dl>
   </div>
 
-  <div class="relative mx-auto w-full max-w-md">
-    <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-accent/30 via-indigo-400/10 to-transparent blur-2xl"></div>
-    <div class="relative overflow-hidden rounded-[1.75rem] border border-[var(--line)] bg-[var(--card)] p-3 shadow-2xl backdrop-blur-xl">
+  <div class="relative mx-auto w-full max-w-sm">
+    <div class="absolute -inset-6 rounded-[2rem] bg-gradient-to-br from-accent/30 via-indigo-400/10 to-transparent blur-2xl"></div>
+    <div class="relative overflow-hidden rounded-[1.75rem] border border-[var(--line)] bg-[var(--card)] p-2.5 shadow-2xl backdrop-blur-xl">
       <img
         src="https://avatars.githubusercontent.com/u/166556041?v=4"
         alt={t('hero.name')}
-        width="640"
-        height="640"
-        class="aspect-square w-full rounded-[1.25rem] object-cover"
+        width="460"
+        height="460"
+        fetchpriority="high"
+        class="aspect-square w-full rounded-[1.35rem] object-cover"
       />
-      <div class="absolute bottom-6 left-6 right-6 rounded-2xl border border-white/20 bg-ink-950/70 px-4 py-3 text-white backdrop-blur-md">
-        <p class="font-display text-lg font-semibold">React · Spring · Python</p>
-        <p class="text-sm text-white/70">PostgreSQL · Docker · TypeScript</p>
-      </div>
     </div>
   </div>
 </section>
