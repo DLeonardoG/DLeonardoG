@@ -28,7 +28,7 @@ const { size = 22 } = Astro.props;
         target={item.href.startsWith('mailto:') ? undefined : '_blank'}
         rel={item.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
         aria-label={item.title}
-        class="grid h-11 w-11 place-items-center rounded-full border border-transparent text-ink-700 transition hover:border-[var(--line)] hover:bg-[var(--card)] hover:text-accent dark:text-ink-100"
+        class="grid h-11 w-11 place-items-center rounded-full border border-transparent text-ink-700 transition duration-200 hover:-translate-y-0.5 hover:border-[var(--line)] hover:bg-[var(--card)] hover:text-accent dark:text-ink-100"
       >
         <iconify-icon icon={item.icon} width={size} height={size} />
       </a>

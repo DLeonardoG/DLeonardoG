@@ -84,6 +84,8 @@ export const ui = {
     'menu.open': 'Open menu',
     'menu.close': 'Close menu',
     'hero.kicker': 'Full-Stack Software Developer',
+    'hero.rotate': ['Full-Stack Developer', 'Java & Spring Boot', 'React & Next.js', 'AI automation', 'Python & LLM agents'],
+    'hero.scroll': 'Scroll',
     'hero.name': 'Leonardo González',
     'hero.lead':
       'I build production web apps end to end — Java/Spring and Python APIs, React and Next.js interfaces, PostgreSQL — and AI automations that take repetitive work off teams.',
@@ -256,6 +258,8 @@ export const ui = {
     'menu.open': 'Abrir menú',
     'menu.close': 'Cerrar menú',
     'hero.kicker': 'Desarrollador de software Full-Stack',
+    'hero.rotate': ['Desarrollador Full-Stack', 'Java y Spring Boot', 'React y Next.js', 'Automatización con IA', 'Python y agentes LLM'],
+    'hero.scroll': 'Desliza',
     'hero.name': 'Leonardo González',
     'hero.lead':
       'Construyo aplicaciones web de punta a punta — APIs en Java/Spring y Python, interfaces en React y Next.js, PostgreSQL — y automatizaciones con IA que le quitan trabajo repetitivo a los equipos.',

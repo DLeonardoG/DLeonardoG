@@ -62,3 +62,224 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* ───────────── Motion ───────────── */
+
+@keyframes float-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, 4%, 0) scale(1.08); }
+}
+@keyframes float-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-5%, 6%, 0) scale(1.12); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  to { background-position: 200% center; }
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+.ambient::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(520px 360px at 20% 10%, var(--orb-a), transparent 65%),
+    radial-gradient(480px 380px at 85% 30%, var(--orb-b), transparent 60%);
+  animation: float-a 18s ease-in-out infinite;
+}
+
+/* Scroll progress + cursor glow */
+#scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #2dd4bf, #818cf8);
+}
+#cursor-glow {
+  pointer-events: none;
+  position: fixed;
+  left: -200px;
+  top: -200px;
+  width: 400px;
+  height: 400px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.09), transparent 65%);
+  z-index: 0;
+  transition: transform 0.25s ease-out;
+}
+@media (pointer: coarse) {
+  #cursor-glow { display: none; }
+}
+
+/* Entrance on load */
+.enter {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+/* Reveal on scroll (only hides once JS is running) */
+.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.motion-ready [data-reveal='left'] { transform: translateX(-32px); }
+.motion-ready [data-reveal='scale'] { transform: scale(0.94); }
+.motion-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Section header underline grows in */
+.section-rule {
+  position: relative;
+}
+.section-rule::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, #2dd4bf, transparent);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s;
+}
+.section-rule.is-visible::before,
+html:not(.motion-ready) .section-rule::before {
+  transform: scaleX(1);
+}
+
+/* Card spotlight follows the pointer */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(45, 212, 191, 0.12),
+    transparent 45%
+  );
+  z-index: -1;
+}
+.spotlight:hover::after { opacity: 1; }
+
+/* Animated gradient text */
+.text-shimmer {
+  background: linear-gradient(90deg, #2dd4bf 0%, #818cf8 25%, #2dd4bf 50%, #818cf8 75%, #2dd4bf 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+/* Typing caret */
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: currentColor;
+  animation: blink 1s steps(1) infinite;
+}
+
+/* Rotating ring behind the portrait */
+.ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 1.9rem;
+  background: conic-gradient(from 0deg, transparent 0 60%, #2dd4bf 75%, #818cf8 90%, transparent);
+  animation: spin 6s linear infinite;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: xor;
+  padding: 2px;
+}
+
+/* Infinite marquee */
+.marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* Buttons: arrow nudge + smooth magnetic return */
+[data-magnetic] { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s, border-color 0.2s, color 0.2s; }
+.nudge iconify-icon { transition: transform 0.25s; }
+.nudge:hover iconify-icon { transform: translate(2px, -2px); }
+.nudge-down:hover iconify-icon { transform: translateY(3px); }
+[data-tilt] { transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); will-change: transform; }
+
+/* Header hides on scroll down */
+#site-header { transition: transform 0.35s ease, background 0.3s, border-color 0.3s; }
+#site-header.is-hidden { transform: translateY(-100%); }
+
+/* Page transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .motion-ready [data-reveal] { opacity: 1; transform: none; }
+  .marquee-track { animation: none; flex-wrap: wrap; width: auto; }
+}
+
+/* Nav underline */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.15rem;
+  height: 1px;
+  background: #2dd4bf;
+  transform: scaleX(0);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.nav-link:hover::after,
+.nav-link.nav-active::after { transform: scaleX(1); }
+.nav-link.nav-active { color: var(--fg); }
+
+::view-transition-old(root),
+::view-transition-new(root) { mix-blend-mode: normal; }
+html.theme-flip::view-transition-old(root),
+html.theme-flip::view-transition-new(root) { animation: none; }

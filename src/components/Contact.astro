@@ -6,15 +6,15 @@ const t = useTranslations(lang);
 ---
 
 <section class="mx-auto max-w-2xl px-5 py-16 sm:px-8">
-  <h1 class="font-display text-4xl font-bold tracking-tight text-ink-900 dark:text-white sm:text-5xl">
+  <h1 class="enter font-display text-4xl font-bold tracking-tight text-ink-900 dark:text-white sm:text-5xl">
     {t('pages.contact.heading')}
   </h1>
-  <p class="mt-4 text-lg text-[var(--muted)]">{t('pages.contact.lead')}</p>
+  <p class="enter mt-4 text-lg text-[var(--muted)]" style="--enter-delay:100ms">{t('pages.contact.lead')}</p>
 
   <form
     action="https://formsubmit.co/darkleonardog@gmail.com"
     method="POST"
-    class="mt-10 space-y-5"
+    class="enter mt-10 space-y-5" style="--enter-delay:200ms"
   >
     <input type="hidden" name="_captcha" value="false" />
     <input type="hidden" name="_subject" value="New message from davidg-dev" />
@@ -29,7 +29,7 @@ const t = useTranslations(lang);
           required
           minlength="1"
           maxlength="80"
-          class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition focus:ring-2 dark:text-white"
+          class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition duration-200 focus:-translate-y-0.5 focus:border-accent/60 focus:ring-4 dark:text-white"
         />
       </label>
       <label class="block text-sm font-medium text-ink-800 dark:text-ink-100">
@@ -38,7 +38,7 @@ const t = useTranslations(lang);
           type="email"
           name="email"
           required
-          class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition focus:ring-2 dark:text-white"
+          class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition duration-200 focus:-translate-y-0.5 focus:border-accent/60 focus:ring-4 dark:text-white"
         />
       </label>
     </div>
@@ -50,14 +50,16 @@ const t = useTranslations(lang);
         minlength="1"
         maxlength="2000"
         rows="6"
-        class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition focus:ring-2 dark:text-white"
+        class="mt-2 w-full rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-base text-ink-900 outline-none ring-accent/40 transition duration-200 focus:-translate-y-0.5 focus:border-accent/60 focus:ring-4 dark:text-white"
       ></textarea>
     </label>
     <button
       type="submit"
-      class="inline-flex rounded-full bg-accent px-6 py-3 text-sm font-semibold text-ink-950 shadow-[0_0_0_1px_rgba(0,0,0,0.12)] transition hover:bg-accent-dim"
+      data-magnetic
+      class="nudge inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-ink-950 shadow-[0_8px_30px_-8px_rgba(45,212,191,0.7)] hover:bg-accent-dim"
     >
       {t('pages.contact.send')}
+      <iconify-icon icon="solar:plain-2-linear" width="16" height="16"></iconify-icon>
     </button>
   </form>
 

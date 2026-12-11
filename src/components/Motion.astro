@@ -1,0 +1,179 @@
+---
+// Global interaction layer: scroll reveals, counters, rotating words,
+// card spotlight, magnetic buttons, tilt and scroll progress.
+// Everything is re-bound on every Astro page load (view transitions).
+---
+
+<div id="scroll-progress" aria-hidden="true"></div>
+<div id="cursor-glow" aria-hidden="true"></div>
+
+<script>
+  const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = () => window.matchMedia('(pointer: fine)').matches;
+  let cleanups: Array<() => void> = [];
+
+  function reveal() {
+    const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+    document.querySelectorAll<HTMLElement>('[data-reveal-group]').forEach((group) => {
+      group.querySelectorAll<HTMLElement>(':scope > [data-reveal], :scope > * > [data-reveal]').forEach((el, i) => {
+        el.style.setProperty('--reveal-delay', `${i * 90}ms`);
+      });
+    });
+    if (reduce() || !('IntersectionObserver' in window)) {
+      items.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+    );
+    items.forEach((el) => io.observe(el));
+    cleanups.push(() => io.disconnect());
+  }
+
+  function counters() {
+    const els = document.querySelectorAll<HTMLElement>('[data-count]');
+    const run = (el: HTMLElement) => {
+      const target = Number(el.dataset.count);
+      const suffix = el.dataset.suffix ?? '';
+      if (reduce()) {
+        el.textContent = `${target}${suffix}`;
+        return;
+      }
+      const start = performance.now();
+      const dur = 1400;
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = `${Math.round(target * eased)}${suffix}`;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          run(e.target as HTMLElement);
+          io.unobserve(e.target);
+        }
+      });
+    });
+    els.forEach((el) => io.observe(el));
+    cleanups.push(() => io.disconnect());
+  }
+
+  function rotator() {
+    document.querySelectorAll<HTMLElement>('[data-rotate]').forEach((el) => {
+      const words: string[] = JSON.parse(el.dataset.rotate || '[]');
+      if (!words.length) return;
+      const target = el.querySelector<HTMLElement>('[data-rotate-text]');
+      if (!target) return;
+      if (reduce()) {
+        target.textContent = words[0];
+        return;
+      }
+      let w = 0;
+      let c = 0;
+      let deleting = false;
+      let timer = 0;
+      const step = () => {
+        const word = words[w];
+        c += deleting ? -1 : 1;
+        target.textContent = word.slice(0, c);
+        let delay = deleting ? 35 : 70;
+        if (!deleting && c === word.length) {
+          deleting = true;
+          delay = 1800;
+        } else if (deleting && c === 0) {
+          deleting = false;
+          w = (w + 1) % words.length;
+          delay = 300;
+        }
+        timer = window.setTimeout(step, delay);
+      };
+      timer = window.setTimeout(step, 600);
+      cleanups.push(() => clearTimeout(timer));
+    });
+  }
+
+  function spotlight() {
+    if (!finePointer()) return;
+    const onMove = (e: PointerEvent) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>('.spotlight');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    cleanups.push(() => document.removeEventListener('pointermove', onMove));
+  }
+
+  function magnetic() {
+    if (!finePointer() || reduce()) return;
+    document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+      const move = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) * 0.25;
+        const y = (e.clientY - r.top - r.height / 2) * 0.35;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+      };
+      const leave = () => (el.style.transform = '');
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerleave', leave);
+    });
+  }
+
+  function tilt() {
+    if (!finePointer() || reduce()) return;
+    document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+      const move = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(900px) rotateY(${px * 10}deg) rotateX(${-py * 10}deg) scale(1.02)`;
+      };
+      const leave = () => (el.style.transform = '');
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerleave', leave);
+    });
+  }
+
+  // Window-level listeners: bound once for the whole session.
+  const bar = () => document.getElementById('scroll-progress');
+  const glow = () => document.getElementById('cursor-glow');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const el = bar();
+    if (el) el.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      const g = glow();
+      if (g && finePointer()) g.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    },
+    { passive: true },
+  );
+
+  document.addEventListener('astro:page-load', () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+    document.documentElement.classList.add('motion-ready');
+    reveal();
+    counters();
+    rotator();
+    spotlight();
+    magnetic();
+    tilt();
+    onScroll();
+  });
+</script>

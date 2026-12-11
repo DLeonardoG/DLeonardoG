@@ -2,6 +2,8 @@
 import '../assets/css/main.css';
 import Footer from '../components/Footer.astro';
 import Header from '../components/header.astro';
+import Motion from '../components/Motion.astro';
+import { ViewTransitions } from 'astro:transitions';
 import { languages } from '../i18n/ui';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
@@ -55,17 +57,28 @@ const canonical = new URL(Astro.url.pathname, 'https://davidg-dev.web.app');
     />
     <script is:inline>
       (() => {
-        const stored = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (stored === 'dark' || (!stored && prefersDark) || stored === null) {
-          if (stored !== 'light') document.documentElement.classList.add('dark');
+        const apply = () => {
+          const stored = localStorage.getItem('theme');
+          const dark = stored ? stored === 'dark' : true;
+          document.documentElement.classList.toggle('dark', dark);
+        };
+        apply();
+        document.documentElement.classList.add('motion-ready');
+        if (!window.__themeBound) {
+          window.__themeBound = true;
+          document.addEventListener('astro:after-swap', () => {
+            apply();
+            document.documentElement.classList.add('motion-ready');
+          });
         }
       })();
     </script>
+    <ViewTransitions fallback="swap" />
     <script is:inline src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
   </head>
   <body class="antialiased">
-    <div class="ambient" aria-hidden="true"></div>
+    <div class="ambient" aria-hidden="true" transition:persist></div>
+    <Motion />
     <a
       href="#content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-ink-950"
@@ -73,7 +86,7 @@ const canonical = new URL(Astro.url.pathname, 'https://davidg-dev.web.app');
       Skip to content
     </a>
     <Header />
-    <main id="content" class="relative min-h-[70vh]">
+    <main id="content" class="relative z-[1] min-h-[70vh]" transition:animate="fade">
       <slot />
     </main>
     <Footer />

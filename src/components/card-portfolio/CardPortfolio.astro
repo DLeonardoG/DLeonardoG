@@ -14,8 +14,7 @@ const label = (s: string) =>
 
 <article
   class:list={[
-    'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-accent/50 sm:p-8',
-    project.featured && 'md:col-span-3',
+    'spotlight group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_20px_60px_-20px_rgba(45,212,191,0.35)] sm:p-8',
   ]}
 >
   {
@@ -35,7 +34,7 @@ const label = (s: string) =>
     <div>
       <h3
         class:list={[
-          'font-display font-bold text-ink-900 dark:text-white',
+          'font-display font-bold text-ink-900 transition-colors group-hover:text-accent dark:text-white dark:group-hover:text-accent',
           project.featured ? 'text-3xl sm:text-4xl' : 'text-2xl',
         ]}
       >
@@ -48,7 +47,7 @@ const label = (s: string) =>
       {
         project.highlights.map((item) => (
           <li class="flex gap-3">
-            <span class="mt-2 h-1 w-3 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+            <span class="mt-2 h-1 w-3 shrink-0 rounded-full bg-accent transition-all duration-300 group-hover:w-5" aria-hidden="true" />
             <span>{item}</span>
           </li>
         ))
@@ -74,7 +73,8 @@ const label = (s: string) =>
             href={project.demoURL}
             target="_blank"
             rel="noreferrer noopener"
-            class="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-ink-950 transition hover:bg-accent-dim"
+            data-magnetic
+            class="nudge inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-ink-950 hover:bg-accent-dim"
           >
             {demoLabel}
             <iconify-icon icon="solar:arrow-right-up-linear" width="14" height="14" />
@@ -85,7 +85,8 @@ const label = (s: string) =>
         href={project.repoURL}
         target="_blank"
         rel="noreferrer noopener"
-        class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-ink-800 transition hover:border-accent hover:text-accent dark:text-white"
+        data-magnetic
+        class="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-ink-800 hover:border-accent hover:text-accent dark:text-white"
       >
         <iconify-icon icon="simple-icons:github" width="14" height="14" />
         {repoLabel}

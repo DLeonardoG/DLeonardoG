@@ -22,7 +22,7 @@ const homeHref = lang === 'es' ? '/es' : '/';
           <a
             href={menu.url}
             class:list={[
-              'rounded-full px-3 py-1.5 text-sm font-medium text-[var(--muted)] transition hover:text-ink-900 dark:hover:text-white',
+              'nav-link relative rounded-full px-3 py-1.5 text-sm font-medium text-[var(--muted)] transition hover:text-ink-900 dark:hover:text-white',
               Astro.url.pathname.replace(/\/$/, '') === menu.url.replace(/\/$/, '') &&
                 'bg-[var(--card)] text-ink-900 dark:text-white',
             ]}
@@ -93,45 +93,99 @@ const homeHref = lang === 'es' ? '/es' : '/';
 </header>
 
 <script>
-  const header = document.getElementById('site-header');
-  const themeToggle = document.getElementById('theme-toggle');
-  const menuToggle = document.getElementById('menu-toggle');
-  const mobileMenu = document.getElementById('mobile-menu');
-  const iconSun = document.getElementById('icon-sun');
-  const iconMoon = document.getElementById('icon-moon');
-  const iconOpen = document.getElementById('icon-open');
-  const iconClose = document.getElementById('icon-close');
-
-  const syncThemeIcons = () => {
-    const isDark = document.documentElement.classList.contains('dark');
-    iconSun?.classList.toggle('hidden', !isDark);
-    iconMoon?.classList.toggle('hidden', isDark);
-  };
-
+  let lastY = 0;
   const onScroll = () => {
+    const header = document.getElementById('site-header');
     if (!header) return;
-    const stuck = window.scrollY > 8;
+    const y = window.scrollY;
+    const stuck = y > 8;
     header.classList.toggle('border-[var(--line)]', stuck);
     header.classList.toggle('bg-ink-50/80', stuck);
     header.classList.toggle('dark:bg-ink-950/80', stuck);
     header.classList.toggle('backdrop-blur-xl', stuck);
+    const menuOpen = !document.getElementById('mobile-menu')?.classList.contains('hidden');
+    header.classList.toggle('is-hidden', y > 320 && y > lastY && !menuOpen);
+    lastY = y;
   };
-
-  themeToggle?.addEventListener('click', () => {
-    const nextDark = !document.documentElement.classList.contains('dark');
-    document.documentElement.classList.toggle('dark', nextDark);
-    localStorage.setItem('theme', nextDark ? 'dark' : 'light');
-    syncThemeIcons();
-  });
-
-  menuToggle?.addEventListener('click', () => {
-    const open = mobileMenu?.classList.toggle('hidden') === false;
-    menuToggle.setAttribute('aria-expanded', String(open));
-    iconOpen?.classList.toggle('hidden', open);
-    iconClose?.classList.toggle('hidden', !open);
-  });
-
   window.addEventListener('scroll', onScroll, { passive: true });
-  syncThemeIcons();
-  onScroll();
+
+  document.addEventListener('astro:page-load', () => {
+    const themeToggle = document.getElementById('theme-toggle');
+    const menuToggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+    const iconOpen = document.getElementById('icon-open');
+    const iconClose = document.getElementById('icon-close');
+
+    const syncThemeIcons = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      iconSun?.classList.toggle('hidden', !isDark);
+      iconMoon?.classList.toggle('hidden', isDark);
+    };
+
+    themeToggle?.addEventListener('click', () => {
+      const nextDark = !document.documentElement.classList.contains('dark');
+      const flip = () => {
+        document.documentElement.classList.toggle('dark', nextDark);
+        localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+        syncThemeIcons();
+      };
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Circular reveal from the toggle when the browser supports it.
+      if (!reduce && 'startViewTransition' in document) {
+        const r = themeToggle.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        document.documentElement.classList.add('theme-flip');
+        const vt = (document as any).startViewTransition(flip);
+        vt.finished.finally(() => document.documentElement.classList.remove('theme-flip'));
+        vt.ready.then(() => {
+          document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 550, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+          );
+        });
+      } else {
+        flip();
+      }
+    });
+
+    menuToggle?.addEventListener('click', () => {
+      const open = mobileMenu?.classList.toggle('hidden') === false;
+      menuToggle.setAttribute('aria-expanded', String(open));
+      iconOpen?.classList.toggle('hidden', open);
+      iconClose?.classList.toggle('hidden', !open);
+    });
+    mobileMenu?.querySelectorAll('a').forEach((a) =>
+      a.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuToggle?.setAttribute('aria-expanded', 'false');
+        iconOpen?.classList.remove('hidden');
+        iconClose?.classList.add('hidden');
+      }),
+    );
+
+    // Highlight the nav link of the section in view.
+    const links = document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Primary"] a[href*="#"]');
+    const sections = [...links]
+      .map((a) => document.getElementById(a.hash.slice(1)))
+      .filter(Boolean) as HTMLElement[];
+    if (sections.length) {
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            const link = [...links].find((a) => a.hash === `#${e.target.id}`);
+            link?.classList.toggle('nav-active', e.isIntersecting);
+          }),
+        { rootMargin: '-45% 0px -50% 0px' },
+      );
+      sections.forEach((s) => io.observe(s));
+      document.addEventListener('astro:before-swap', () => io.disconnect(), { once: true });
+    }
+
+    syncThemeIcons();
+    onScroll();
+  });
 </script>

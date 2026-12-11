@@ -2,6 +2,7 @@
 import SectionHeader from './SectionHeader.astro';
 import { getLangFromUrl, useTranslations } from '../i18n/utils';
 
+
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
@@ -12,6 +13,7 @@ const groups = [
       { icon: 'skill-icons:java-light', label: 'Java' },
       { icon: 'skill-icons:spring-dark', label: 'Spring Boot' },
       { icon: 'skill-icons:python-dark', label: 'Python' },
+      { icon: 'skill-icons:golang', label: 'Go' },
       { icon: 'skill-icons:django', label: 'Django' },
       { icon: 'skill-icons:nodejs-dark', label: 'Node.js' },
       { icon: 'skill-icons:postgresql-dark', label: 'PostgreSQL' },
@@ -43,23 +45,38 @@ const groups = [
     ],
   },
 ];
+const all = groups.flatMap((g) => g.items);
 ---
 
 <section id="skills" class="mx-auto max-w-site scroll-mt-24 px-5 pb-24 sm:px-8">
   <SectionHeader index="04" title={t('sections.skills')} lead={t('sections.skills.lead')} />
-  <div class="grid gap-5 md:grid-cols-3">
+  <div class="marquee -mx-5 mb-10 overflow-hidden py-2 sm:mx-0" data-reveal aria-hidden="true">
+    <div class="marquee-track gap-3">
+      {
+        [...all, ...all].map((item) => (
+          <span class="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-sm text-ink-800 backdrop-blur dark:text-ink-100">
+            <iconify-icon icon={item.icon} width="20" height="20" />
+            {item.label}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+  <div class="grid gap-5 md:grid-cols-3" data-reveal-group>
     {
       groups.map((group) => (
-        <div class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-xl">
+        <div data-reveal>
+        <div class="spotlight h-full rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-xl">
           <h3 class="mb-5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent">{group.title}</h3>
           <ul class="flex flex-wrap gap-2">
             {group.items.map((item) => (
-              <li class="inline-flex items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2 text-sm text-ink-800 dark:text-ink-100">
+              <li class="inline-flex cursor-default items-center gap-2 rounded-lg border border-[var(--line)] px-3 py-2 text-sm text-ink-800 transition duration-200 hover:-translate-y-0.5 hover:border-accent/60 hover:text-accent dark:text-ink-100">
                 <iconify-icon icon={item.icon} width="18" height="18" />
                 {item.label}
               </li>
             ))}
           </ul>
+        </div>
         </div>
       ))
     }

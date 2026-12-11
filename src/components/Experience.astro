@@ -15,17 +15,17 @@ const jobs = t('experience');
 <section id="experience" class="mx-auto max-w-site scroll-mt-24 px-5 pb-24 sm:px-8">
   <SectionHeader index={index} title={t('sections.experience')} lead={t('sections.experience.lead')} />
 
-  <ol class="relative space-y-4 border-l border-[var(--line)] pl-6 sm:pl-8">
+  <ol data-reveal-group class="relative space-y-4 border-l border-[var(--line)] pl-6 sm:pl-8">
     {
       jobs.map((job, i) => (
-        <li class="relative">
+        <li class="relative" data-reveal="left">
           <span
             class:list={[
               'absolute -left-[1.85rem] top-8 h-2.5 w-2.5 rounded-full ring-4 ring-[var(--bg)] sm:-left-[2.35rem]',
-              i === 0 ? 'bg-accent' : 'bg-[var(--muted)]',
+              i === 0 ? 'bg-accent shadow-[0_0_0_6px_rgba(45,212,191,0.15)] animate-pulse' : 'bg-[var(--muted)]',
             ]}
           />
-          <article class="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-xl transition hover:border-accent/50 sm:p-8">
+          <article class="spotlight rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 backdrop-blur-xl transition duration-300 hover:-translate-y-0.5 hover:border-accent/50 sm:p-8">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
               <h3 class="font-display text-2xl font-bold text-ink-900 dark:text-white">
                 <a href={job.url} target="_blank" rel="noreferrer noopener" class="hover:text-accent">

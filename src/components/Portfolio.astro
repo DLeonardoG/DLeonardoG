@@ -12,10 +12,12 @@ const building = t('building');
 
 <section id="projects" class="mx-auto max-w-site scroll-mt-24 px-5 pb-24 sm:px-8">
   <SectionHeader index="02" title={t('sections.projects')} lead={t('sections.projects.lead')} />
-  <div class="grid gap-5 md:grid-cols-3">
+  <div class="grid gap-5 md:grid-cols-3" data-reveal-group>
     {
       projects.map((project) => (
-        <CardPortfolio project={project} demoLabel={t('card.demo')} repoLabel={t('card.repo')} />
+        <div data-reveal class:list={[project.featured && 'md:col-span-3']}>
+          <CardPortfolio project={project} demoLabel={t('card.demo')} repoLabel={t('card.repo')} />
+        </div>
       ))
     }
   </div>
@@ -23,15 +25,15 @@ const building = t('building');
 
 <section id="building" class="mx-auto max-w-site scroll-mt-24 px-5 pb-24 sm:px-8">
   <SectionHeader index="03" title={t('sections.building')} lead={t('sections.building.lead')} />
-  <ul class="grid gap-5 md:grid-cols-3">
+  <ul class="grid gap-5 md:grid-cols-3" data-reveal-group>
     {
       building.map((item) => (
-        <li>
+        <li data-reveal>
           <a
             href={item.repoURL}
             target="_blank"
             rel="noreferrer noopener"
-            class="group flex h-full flex-col rounded-2xl border border-dashed border-[var(--line)] p-6 transition hover:border-accent/60 hover:bg-[var(--card)]"
+            class="spotlight group flex h-full flex-col rounded-2xl border border-dashed border-[var(--line)] p-6 transition duration-300 hover:-translate-y-1 hover:border-solid hover:border-accent/60 hover:bg-[var(--card)]"
           >
             <span class="inline-flex w-fit items-center gap-2 rounded-full bg-amber-400/10 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-amber-600 dark:text-amber-300">
               <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-400" />
@@ -43,7 +45,7 @@ const building = t('building');
                 icon="solar:arrow-right-up-linear"
                 width="18"
                 height="18"
-                class="text-[var(--muted)] transition group-hover:text-accent"
+                class="text-[var(--muted)] transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
               />
             </h3>
             <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">{item.description}</p>
